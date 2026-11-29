@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build & release artifacts
+dist/
+release/
+*.zip
+
+# Local secrets & Firebase env
+.env
+.env.local
+.env.*.local
+firebase-debug.log
+.firebase/
+
+# OS & editor
+.DS_Store
+*.tsbuildinfo
+.vscode/
+.idea/
