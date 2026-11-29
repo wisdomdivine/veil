@@ -58,10 +58,20 @@ describe('RedactionVault detectors & consistency', () => {
 
   it('does not redact common legal/medical/tech headings as person names', () => {
     const input =
-      'Security Deposit and Auto Renewal apply to Monthly Rent. Out of Network Anesthesiology Surcharge and Null Pointer Error Boundary are excluded.';
+      'Security Deposit and Auto Renewal apply to Monthly Rent. Out of Network Anesthesiology Surcharge, Exclusivity Window, policy modification, and Null Pointer Error Boundary are excluded.';
     const { result } = redactDocument(input);
     expect(result.redactedText).toBe(input);
     expect(result.stats.totalMatches).toBe(0);
+  });
+
+  it('redacts Account Manager Hannah Reed cleanly and preserves trailing space after cards', () => {
+    const input =
+      'Introduced via Account Manager Hannah Reed (hannah.reed@example.com) for card 4111-1111-1111-1111 on retry #4.';
+    const { result, rehydrate } = redactDocument(input);
+    expect(result.redactedText).toContain('[PERSON_1] ([EMAIL_1])');
+    expect(result.redactedText).toContain('card [CARD_1] on retry #4.');
+    expect(result.redactedText).not.toContain('Hannah Reed');
+    expect(rehydrate(result.redactedText)).toBe(input);
   });
 
   it('redacts custom extra terms, org terms, and semantic Nano entities', () => {

@@ -160,17 +160,22 @@ export class RedactionVault {
     // 9. SSN / National IDs
     runRegex(/\b\d{3}-\d{2}-\d{4}\b/g, 'SSN');
     runRegex(
-      /\b(?:SSN|Social\s+Security|National\s+ID|TIN|NIN)\s*(?:#|No\.?|Number)?\s*[:#-]?\s*([A-Z0-9-]{6,14})\b/gi,
+      /\b(?:SSN|Social\s+Security|National\s+ID|TIN|NIN)\s*(?:#|No\.?|Number)?\s*[:#]\s*([A-Z0-9-]{6,14})\b/gi,
       'SSN',
       1
     );
 
-    // 10. Payment cards (Luhn-verified)
-    runRegex(/\b(?:\d[ -]?){13,19}\b/g, 'CARD', 0, (candidate) => passesLuhnCheck(candidate));
+    // 10. Payment cards (Luhn-verified, never consume trailing whitespace)
+    runRegex(/\b\d(?:[ -]?\d){12,18}\b/g, 'CARD', 0, (candidate) => passesLuhnCheck(candidate));
 
-    // 11. Account / Routing / Policy / MRN / Patient / Customer IDs
+    // 11. Account / Routing / Policy / MRN / Patient / Customer IDs (requires separator or digits)
     runRegex(
-      /\b(?:Account|Acct|Routing|ABA|Sort\s+Code|Policy|Member\s+ID|Patient\s+ID|MRN|Customer\s+ID)\s*(?:#|No\.?|Number)?\s*[:#-]?\s*([A-Z0-9-]{5,24})\b/gi,
+      /\b(?:Account|Acct|Routing|ABA|Sort\s+Code|Policy|Member\s+ID|Patient\s+ID|MRN|Customer\s+ID)\s*(?:#|No\.?|Number)?\s*[:#-]\s*([A-Z0-9-]{5,24})\b/gi,
+      'ACCOUNT',
+      1
+    );
+    runRegex(
+      /\b(?:Account|Acct|Routing|ABA|Sort\s+Code|Policy|Member\s+ID|Patient\s+ID|MRN|Customer\s+ID)\s+((?=[A-Z0-9-]*\d)[A-Z0-9-]{5,24})\b/gi,
       'ACCOUNT',
       1
     );

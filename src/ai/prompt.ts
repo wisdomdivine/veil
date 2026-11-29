@@ -21,10 +21,10 @@ export function buildSystemInstruction(preset: AnalysisPreset): string {
     '## Things to watch',
     '## Questions to ask',
     'Formatting rules:',
-    'Under Summary: write 3 to 5 clear sentences.',
-    'Under Key details: list who owes what, how much, deadlines, or core technical facts.',
-    'Under Things to watch: put one bullet per line starting with [HIGH], [MEDIUM], or [LOW], then a short title, a colon, an exact short quote under 20 words in double quotes from the text, and a short explanation of why it matters. Order from highest to lowest risk.',
-    'Under Questions to ask: list 3 to 5 practical questions or next actions.',
+    'Under Summary: write 3 short clear sentences.',
+    'Under Key details: list 3 to 4 concise bullets of who owes what, how much, deadlines, or core technical facts.',
+    'Under Things to watch: list the top 3 to 4 risks, one bullet per line starting with [HIGH], [MEDIUM], or [LOW], then a short title, a colon, an exact short quote under 20 words in double quotes from the text, and a short explanation of why it matters. Order from highest to lowest risk.',
+    'Under Questions to ask: list 3 practical questions or next actions.',
   ].join('\n');
 }
 

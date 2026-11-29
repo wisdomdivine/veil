@@ -115,7 +115,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         id={listId}
         role="listbox"
         className={`custom-select-menu ${open ? 'open' : ''}`}
-        aria-hidden={!open}
+        inert={!open}
       >
         {options.map((opt, idx) => {
           const isSelected = opt.value === value;

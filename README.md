@@ -36,8 +36,8 @@ flowchart LR
 - **Runtime `firebase/ai` calls in [`src/ai/inference.ts`](src/ai/inference.ts):**
   - Lines `1-7`: imports `getGenerativeModel`, `InferenceMode`, and `InferenceSource` from `'firebase/ai'`
   - Lines `88-97`: `warmUpLocalModel` initializes on-device Gemini Nano via `model.initializeDeviceModel(...)`
-  - Lines `295-351`: Cloud tool-calling path (`InferenceMode.ONLY_IN_CLOUD` with `report_page_flag` declaration) calling `cloudModel.generateContent(...)` and reading `response.inferenceSource`
-  - Lines `358-399`: Hybrid inference path (`InferenceMode.PREFER_ON_DEVICE` / `ONLY_ON_DEVICE`) calling `hybridModel.generateContentStream(...)` / `hybridModel.generateContent(...)` and verifying `response.inferenceSource` (`ON_DEVICE` vs `IN_CLOUD`)
+  - Lines `304-375`: Cloud tool-calling path (`InferenceMode.ONLY_IN_CLOUD` with `report_page_flag` declaration) calling `cloudModel.generateContent(...)` and reading `response.inferenceSource`
+  - Lines `381-422`: Hybrid inference path (`InferenceMode.PREFER_ON_DEVICE` / `ONLY_ON_DEVICE`) calling `hybridModel.generateContentStream(...)` / `hybridModel.generateContent(...)` and verifying `response.inferenceSource` (`ON_DEVICE` vs `IN_CLOUD`)
 
 ## Privacy Model and Honest Limits
 

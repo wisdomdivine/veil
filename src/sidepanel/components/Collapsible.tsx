@@ -49,7 +49,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
         {rightSlot && <div className="collapsible-right">{rightSlot}</div>}
       </div>
 
-      <div className="collapsible-body" aria-hidden={!isOpen}>
+      <div className="collapsible-body" inert={!isOpen}>
         <div className="collapsible-inner">
           <div className="collapsible-content">{children}</div>
         </div>

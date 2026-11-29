@@ -255,7 +255,7 @@ export default function App() {
     return 'Cloud mode';
   }, [localModelStatus, downloadPercent]);
 
-  const bridgeSourceText = sourceTab === 'paste' && pasteText.trim() ? pasteText : lastScannedText;
+  const bridgeSourceText = pasteText.trim() ? pasteText : lastScannedText;
 
   return (
     <div className="veil-shell">

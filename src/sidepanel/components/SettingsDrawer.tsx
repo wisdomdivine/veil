@@ -54,7 +54,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   return (
     <div
       className={`drawer-backdrop ${open ? 'open' : ''}`}
-      aria-hidden={!open}
+      inert={!open}
       onClick={onClose}
     >
       <aside className="drawer-panel" onClick={(e) => e.stopPropagation()} aria-label="Settings">

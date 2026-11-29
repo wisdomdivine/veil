@@ -43,7 +43,10 @@ export async function runLocalSemanticScrub(
     null;
 
   try {
-    const availability = await globalThis.LanguageModel.availability();
+    const availability = await globalThis.LanguageModel.availability({
+      expectedInputs: [{ type: 'text', languages: ['en'] }],
+      expectedOutputs: [{ type: 'text', languages: ['en'] }],
+    });
     if (availability !== 'available' && availability !== 'readily') {
       return { entities: [], usedLocalAi: false, durationMs: 0 };
     }

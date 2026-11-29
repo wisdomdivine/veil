@@ -84,6 +84,11 @@ export const NON_PERSON_WORDS = new Set([
   'lane', 'parkway', 'suite', 'floor', 'building', 'center', 'clinic', 'labs',
   'group', 'partners', 'capital', 'bank', 'trust', 'national', 'federal',
   'county', 'city', 'department', 'bureau', 'agency', 'commission', 'board',
+  'manager', 'exclusivity', 'window', 'background', 'compliance', 'audit',
+  'liquidated', 'unscheduled', 'downtime', 'operating', 'covenant', 'additional',
+  'insured', 'outpatient', 'diagnostics', 'electrocardiogram', 'anesthesiology',
+  'comprehensive', 'metabolic', 'panel', 'portal', 'processing', 'contractor',
+  'client', 'account',
   // Common sentence-starter words before names
   'contact', 'follow', 'please', 'dear', 'hello', 'notify', 'ask', 'send',
   'call', 'regarding', 'between', 'under', 'during', 'compare', 'comparing',

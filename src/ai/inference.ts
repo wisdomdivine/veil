@@ -167,10 +167,23 @@ export async function analyzeDocument(
   // Step 1: Deterministic local privacy scan
   const firstPass = redactDocument(trimmed, { extraTerms: combinedTerms });
 
-  // Step 2: Optional local Nano semantic scrub before anything can cross the wire
+  // Evaluate routing early so we only run an extra Nano semantic scan when data may go to cloud
+  const matchedDomainRule = matchesStrictLocalDomain(
+    options.pageUrl,
+    policy.strictLocalDomains
+  );
+  const preLimitExceeded = firstPass.result.redactedText.length > policy.localCharLimit;
+  const likelyCloud =
+    !matchedDomainRule &&
+    options.routing !== 'local-only' &&
+    policy.cloudEnabled &&
+    options.routing !== 'force-on-device' &&
+    (options.routing === 'force-cloud' || preLimitExceeded || Boolean(options.deepHighlightMode));
+
+  // Step 2: Optional local Nano semantic scrub before anything crosses the wire to cloud
   const semantic = await runLocalSemanticScrub(
     firstPass.result.redactedText,
-    options.useSemanticScrub !== false
+    options.useSemanticScrub !== false && likelyCloud
   );
 
   const finalPass =
@@ -210,10 +223,6 @@ export async function analyzeDocument(
   }
 
   // Step 3: Policy and routing evaluation
-  const matchedDomainRule = matchesStrictLocalDomain(
-    options.pageUrl,
-    policy.strictLocalDomains
-  );
   const exceedsLocalLimit = redactedText.length > policy.localCharLimit;
   const cloudBlockedByPolicy =
     options.routing === 'local-only' ||
@@ -302,7 +311,19 @@ export async function analyzeDocument(
     });
 
     const firstPrompt = `${userPrompt}\n\nCall report_page_flag for key risks you spot, and provide the full markdown summary under the four headings.`;
-    const firstResult = await cloudModel.generateContent(firstPrompt);
+    const generateWithTransientRetry = async (req: string | { contents: Content[] }) => {
+      try {
+        return await cloudModel.generateContent(req);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (msg.includes('Failed to fetch') || msg.includes('AI/error')) {
+          return await cloudModel.generateContent(req);
+        }
+        throw err;
+      }
+    };
+
+    const firstResult = await generateWithTransientRetry(firstPrompt);
     resolvedSource =
       firstResult.response.inferenceSource === InferenceSource.ON_DEVICE ? 'on-device' : 'cloud';
 
@@ -346,9 +367,11 @@ export async function analyzeDocument(
       const followUpContents: Content[] = [
         { role: 'user', parts: [{ text: firstPrompt }] },
         ...(modelContent ? [modelContent] : []),
-        { role: 'function', parts: responseParts },
+        { role: 'user', parts: responseParts },
       ];
-      const followUp = await cloudModel.generateContent({ contents: followUpContents });
+      const followUp = await generateWithTransientRetry({ contents: followUpContents });
+      resolvedSource =
+        followUp.response.inferenceSource === InferenceSource.ON_DEVICE ? 'on-device' : 'cloud';
       rawModelMarkdown = followUp.response.text();
     } else {
       rawModelMarkdown = firstText;

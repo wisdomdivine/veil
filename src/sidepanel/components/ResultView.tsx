@@ -15,22 +15,22 @@ interface ResultViewProps {
   streamingMarkdown?: string;
 }
 
-const CATEGORY_LABELS: Record<EntityCategory, string> = {
-  PRIVATE_KEY: 'private key',
-  DB_URI: 'database login',
-  JWT: 'session token',
-  API_KEY: 'API key',
-  EMAIL: 'email',
-  IBAN: 'bank IBAN',
-  SSN: 'national ID',
-  CARD: 'card number',
-  ACCOUNT: 'account number',
-  PHONE: 'phone number',
-  IP_ADDR: 'IP address',
-  DOB: 'birth date',
-  ADDRESS: 'street address',
-  PERSON: 'name',
-  ORG_TERM: 'custom word',
+const CATEGORY_LABELS: Record<EntityCategory, [string, string]> = {
+  PRIVATE_KEY: ['private key', 'private keys'],
+  DB_URI: ['database login', 'database logins'],
+  JWT: ['session token', 'session tokens'],
+  API_KEY: ['API key', 'API keys'],
+  EMAIL: ['email', 'emails'],
+  IBAN: ['bank IBAN', 'bank IBANs'],
+  SSN: ['national ID', 'national IDs'],
+  CARD: ['card number', 'card numbers'],
+  ACCOUNT: ['account number', 'account numbers'],
+  PHONE: ['phone number', 'phone numbers'],
+  IP_ADDR: ['IP address', 'IP addresses'],
+  DOB: ['birth date', 'birth dates'],
+  ADDRESS: ['street address', 'street addresses'],
+  PERSON: ['name', 'names'],
+  ORG_TERM: ['custom word', 'custom words'],
 };
 
 function cleanProse(text: string): string {
@@ -43,8 +43,8 @@ function cleanProse(text: string): string {
 function summarizeHiddenItems(byCategory: Partial<Record<EntityCategory, number>>): string {
   const parts = (Object.entries(byCategory) as Array<[EntityCategory, number]>).map(
     ([cat, count]) => {
-      const label = CATEGORY_LABELS[cat];
-      return count === 1 ? `1 ${label}` : `${count} ${label}s`;
+      const [singular, plural] = CATEGORY_LABELS[cat];
+      return count === 1 ? `1 ${singular}` : `${count} ${plural}`;
     }
   );
   if (parts.length === 0) return '';
