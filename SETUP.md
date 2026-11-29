@@ -18,7 +18,7 @@ Good news from checking your Mac:
    await LanguageModel.availability()
    ```
    - If it returns `"available"` (or `"readily"`), **Gemini Nano is ready right now** — you do not need to re-download it.
-   - If it returns `"downloadable"` or `"downloading"`, free up ~20 GB of disk space if stalled, then trigger a warm-up in Veil's header chip (**Enable Local Model**) or visit `chrome://on-device-internals`.
+   - If it returns `"downloadable"` or `"downloading"`, free up ~20 GB of disk space if stalled, then trigger a warm-up in Veil's header status (**Enable local AI**) or visit `chrome://on-device-internals`.
    - If it returns `"unavailable"`:
      1. Open `chrome://flags/#optimization-guide-on-device-model` and set it to **Enabled BypassPerfRequirement**.
      2. Open `chrome://flags/#prompt-api-for-gemini-nano` and set it to **Enabled**.

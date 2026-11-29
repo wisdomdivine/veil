@@ -73,9 +73,9 @@ npm run package
 ## 3-Minute Demo Script
 
 1. **Problem (0:00 to 0:20):** Show why pasting a hospital bill, lease, or production error log with Stripe keys into cloud chatbots is risky.
-2. **Offline On-Device Proof (0:20 to 1:10):** Turn Wi-Fi off, load the **Short home lease** or **Server error log**, click **Check safely**, show the emerald **Checked on your device** banner, work trace, red flags, and **"Nothing was sent"** inspector.
-3. **Sanitized Cloud Escalation + Live Page Cursors (1:10 to 2:10):** Turn Wi-Fi on, open **Long work contract** (or run **Deep scan** on a test page), show the amber **Checked by cloud with private info hidden** banner, open **"See what went to the cloud"** to verify `[PERSON_1]`, `[IBAN_1]`, and `[API_KEY_1]` placeholders, and click **Spot on page** to drop the live cursor marker on the clause.
-4. **Remote Config Governance & Local Lockdown (2:10 to 2:45):** Refresh Remote Config rules / toggle **Stay on this device only** and show Veil refusing to send long text to the cloud.
+2. **Offline On-Device Proof (0:20 to 1:10):** Go offline (system Wi-Fi off or Chrome DevTools Offline), load the **Short home lease** or **Server error log with keys**, click **Check safely**, show the green **Checked on your device** banner, work trace, findings, and **"Nothing was sent"** inspector.
+3. **Sanitized Cloud Escalation + Live Page Cursors (1:10 to 2:10):** Go back online, open **Long work contract** (or run **Deep scan** on a test page), show the amber **Checked with cloud help** banner, open **"See what went to the cloud"** to verify `[PERSON_1]`, `[IBAN_1]`, and `[API_KEY_1]` placeholders, and click **Show on page** to drop the live cursor marker on the clause.
+4. **Remote Config Governance & Local Lockdown (2:10 to 2:45):** Refresh **Team rules** / toggle **Stay on this device only** and show Veil refusing to send long text to the cloud.
 5. **Close (2:45 to 3:00):** Summarize the zero-trust hybrid architecture and **Other AI** safe-copy bridge.
 
 ## License
