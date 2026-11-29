@@ -20,6 +20,7 @@ interface SettingsDrawerProps {
   envStatus: FirebaseEnvStatus;
   onRefreshPolicy: () => void;
   refreshingPolicy: boolean;
+  onReplayTour: () => void;
 }
 
 export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
@@ -37,6 +38,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   envStatus,
   onRefreshPolicy,
   refreshingPolicy,
+  onReplayTour,
 }) => {
   useEffect(() => {
     if (!open) return;
@@ -214,6 +216,20 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               )}
             </div>
           </Collapsible>
+        </div>
+
+        <div className="content-section">
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ width: '100%' }}
+            onClick={() => {
+              onClose();
+              onReplayTour();
+            }}
+          >
+            Replay welcome tour
+          </button>
         </div>
       </aside>
     </div>

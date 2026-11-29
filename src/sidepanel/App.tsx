@@ -39,8 +39,10 @@ import { CloudBot, LocalBot, VaultBot } from './components/PersonalityBots';
 import { ResultView } from './components/ResultView';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { VeilLogo } from './components/VeilLogo';
+import { WalkthroughOverlay } from './components/WalkthroughOverlay';
 
 type SourceTab = 'page' | 'selection' | 'paste' | 'bridge';
+const TOUR_STORAGE_KEY = 'veil_tour_completed_v1';
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -66,6 +68,7 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResult | null>(null);
   const [lastScannedText, setLastScannedText] = useState('');
+  const [tourOpen, setTourOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const envStatus = useMemo(() => getFirebaseEnvStatus(), []);
@@ -76,6 +79,23 @@ export default function App() {
 
   useEffect(() => {
     let mounted = true;
+
+    async function checkFirstRunTour() {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+          const data = await chrome.storage.local.get(TOUR_STORAGE_KEY);
+          if (mounted && !data[TOUR_STORAGE_KEY]) {
+            setTourOpen(true);
+          }
+          return;
+        }
+        if (mounted && !localStorage.getItem(TOUR_STORAGE_KEY)) {
+          setTourOpen(true);
+        }
+      } catch {
+        // Ignore storage read issues
+      }
+    }
 
     async function bootstrap() {
       const [nanoState, tabInfo] = await Promise.all([
@@ -91,11 +111,25 @@ export default function App() {
       if (mounted) setPolicy(loadedPolicy);
     }
 
+    void checkFirstRunTour();
     void bootstrap();
     return () => {
       mounted = false;
     };
   }, []);
+
+  const handleFinishTour = () => {
+    setTourOpen(false);
+    try {
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        void chrome.storage.local.set({ [TOUR_STORAGE_KEY]: true });
+      } else {
+        localStorage.setItem(TOUR_STORAGE_KEY, '1');
+      }
+    } catch {
+      // Ignore storage write issues
+    }
+  };
 
   const extraTerms = useMemo(
     () =>
@@ -242,6 +276,7 @@ export default function App() {
 
           <button
             type="button"
+            data-tour="settings"
             className="icon-btn"
             onClick={() => setSettingsOpen(true)}
             aria-label="Open settings"
@@ -251,7 +286,7 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="nav-tabs" aria-label="Input source">
+      <nav className="nav-tabs" data-tour="sources" aria-label="Input source">
         <button
           type="button"
           className={`nav-tab ${sourceTab === 'page' ? 'active' : ''}`}
@@ -295,7 +330,7 @@ export default function App() {
       ) : (
         <>
           <div key={sourceTab} className="workspace tab-stage">
-            <div className="preset-strip" role="tablist" aria-label="What are you checking">
+            <div className="preset-strip" data-tour="preset" role="tablist" aria-label="What are you checking">
               <button
                 type="button"
                 role="tab"
@@ -406,7 +441,7 @@ export default function App() {
               </div>
             )}
 
-            <div className="action-row">
+            <div className="action-row" data-tour="check">
               <button
                 type="button"
                 className="btn-primary"
@@ -524,7 +559,13 @@ export default function App() {
         envStatus={envStatus}
         onRefreshPolicy={handleRefreshPolicy}
         refreshingPolicy={refreshingPolicy}
+        onReplayTour={() => {
+          setSourceTab('page');
+          setTourOpen(true);
+        }}
       />
+
+      <WalkthroughOverlay open={tourOpen} onFinish={handleFinishTour} />
     </div>
   );
 }
