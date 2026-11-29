@@ -28,6 +28,54 @@ flowchart LR
     Rehydrate --> UI["Side Panel Cards + Live Page Selection Cursors + Egress Payload Inspector"]
 ```
 
+## Demo Video
+
+[![Watch the Veil demo](https://img.youtube.com/vi/YOUTUBE_ID/maxresdefault.jpg)](https://youtu.be/YOUTUBE_ID)
+
+> 2 min 21 sec recorded with Chrome DevTools Offline emulation for the on-device segment, Cloud Gemini live for the cloud escalation segment, and Firebase Remote Config governance enforcement.
+
+## Screenshots
+
+<table>
+<tr>
+<td align="center" width="50%">
+<img src="docs/screenshots/01_welcome.png" width="300" alt="Welcome modal"><br>
+<sub>Welcome modal on first open</sub>
+</td>
+<td align="center" width="50%">
+<img src="docs/screenshots/02_tour.png" width="300" alt="Guided tour spotlight card"><br>
+<sub>Guided tour spotlight card</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<img src="docs/screenshots/03_offline.png" width="300" alt="On-device result with nothing sent badge"><br>
+<sub>On-device result — nothing sent to the cloud</sub>
+</td>
+<td align="center" width="50%">
+<img src="docs/screenshots/04_cloud.png" width="300" alt="Cloud result with masked payload inspector open"><br>
+<sub>Cloud result with masked payload inspector open</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<img src="docs/screenshots/05_other_ai.png" width="300" alt="Other AI bridge with 13 private items hidden"><br>
+<sub>Other AI bridge — 13 private items hidden before pasting</sub>
+</td>
+<td align="center" width="50%">
+<img src="docs/screenshots/06_settings.png" width="300" alt="Settings drawer with live Team rules from Firebase"><br>
+<sub>Settings drawer with live Team rules from Firebase</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="50%">
+<img src="docs/screenshots/07_local_lock.png" width="300" alt="Local-only enforcement blocking long text from leaving Chrome"><br>
+<sub>Local-only governance blocking long text from leaving Chrome</sub>
+</td>
+<td></td>
+</tr>
+</table>
+
 ## Where Firebase AI Logic Is Called
 
 - **Firebase initialization + App Check + AI Logic backend:** [`src/firebase/index.ts`](src/firebase/index.ts) (`ensureAppCheck(app)` precedes `getAI(app, { backend: new GoogleAIBackend() })`)
