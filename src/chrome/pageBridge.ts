@@ -246,6 +246,22 @@ export async function highlightFindingOnActiveTab(
         box.appendChild(cursorWrap);
         document.body.appendChild(box);
 
+        box.animate(
+          [
+            { opacity: 0, transform: 'scale(0.96)' },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+
+        cursorWrap.animate(
+          [
+            { opacity: 0, transform: 'translate(-10px, -8px)' },
+            { opacity: 1, transform: 'translate(0px, 0px)' },
+          ],
+          { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+
         window.scrollTo({
           top: Math.max(0, rect.top + scrollY - window.innerHeight * 0.35),
           behavior: 'smooth',

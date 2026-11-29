@@ -17,33 +17,35 @@ export const LocalBot: React.FC<BotProps> = ({ mood = 'idle', size = 38 }) => (
     viewBox="0 0 44 44"
     fill="none"
     aria-hidden="true"
-    className={mood === 'working' ? 'bot-bob' : undefined}
+    className={`bot-svg ${mood === 'working' ? 'bot-bob' : mood === 'happy' ? 'bot-pop' : ''}`}
   >
     <path
       d="M8 29C8 17.954 14.268 10 22 10C29.732 10 36 17.954 36 29C36 33.418 32.418 36 28 36H16C11.582 36 8 33.418 8 29Z"
       fill="#34D399"
     />
-    {mood === 'happy' ? (
-      <>
-        <path
-          d="M15.5 23.5C16.2 21.5 18.8 21.5 19.5 23.5"
-          stroke="#141414"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M24.5 23.5C25.2 21.5 27.8 21.5 28.5 23.5"
-          stroke="#141414"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      </>
-    ) : (
-      <>
-        <rect x="16" y="20" width="3.6" height="6.2" rx="1.8" fill="#141414" />
-        <rect x="24.4" y="20" width="3.6" height="6.2" rx="1.8" fill="#141414" />
-      </>
-    )}
+    <g className="bot-eyes">
+      {mood === 'happy' ? (
+        <>
+          <path
+            d="M15.5 23.5C16.2 21.5 18.8 21.5 19.5 23.5"
+            stroke="#141414"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M24.5 23.5C25.2 21.5 27.8 21.5 28.5 23.5"
+            stroke="#141414"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <>
+          <rect x="16" y="20" width="3.6" height="6.2" rx="1.8" fill="#141414" />
+          <rect x="24.4" y="20" width="3.6" height="6.2" rx="1.8" fill="#141414" />
+        </>
+      )}
+    </g>
   </svg>
 );
 
@@ -57,14 +59,16 @@ export const VaultBot: React.FC<BotProps> = ({ mood = 'idle', size = 36 }) => (
     viewBox="0 0 44 44"
     fill="none"
     aria-hidden="true"
-    className={mood === 'working' ? 'bot-bob' : undefined}
+    className={`bot-svg ${mood === 'working' ? 'bot-bob' : ''}`}
   >
     <rect x="9" y="9" width="16" height="16" rx="8" fill="#8B5CF6" />
     <rect x="19" y="9" width="16" height="16" rx="8" fill="#8B5CF6" />
     <rect x="9" y="19" width="16" height="16" rx="8" fill="#8B5CF6" />
     <rect x="19" y="19" width="16" height="16" rx="8" fill="#8B5CF6" />
-    <circle cx="18.2" cy="22" r="2.2" fill="#141414" />
-    <circle cx="25.8" cy="22" r="2.2" fill="#141414" />
+    <g className="bot-eyes bot-eyes-delay">
+      <circle cx="18.2" cy="22" r="2.2" fill="#141414" />
+      <circle cx="25.8" cy="22" r="2.2" fill="#141414" />
+    </g>
   </svg>
 );
 
@@ -78,20 +82,22 @@ export const CloudBot: React.FC<BotProps> = ({ mood = 'shielded', size = 38 }) =
     viewBox="0 0 44 44"
     fill="none"
     aria-hidden="true"
-    className={mood === 'working' ? 'bot-bob' : undefined}
+    className={`bot-svg ${mood === 'working' ? 'bot-bob' : 'bot-pop'}`}
   >
     <circle cx="22" cy="22" r="14" fill="#FBBF24" />
-    {mood === 'shielded' ? (
-      <>
-        <rect x="12" y="18" width="20" height="7" rx="3.5" fill="#141414" />
-        <circle cx="17.5" cy="21.5" r="1.4" fill="#FBBF24" />
-        <circle cx="26.5" cy="21.5" r="1.4" fill="#FBBF24" />
-      </>
-    ) : (
-      <>
-        <rect x="16" y="19" width="3.5" height="6" rx="1.75" fill="#141414" />
-        <rect x="24.5" y="19" width="3.5" height="6" rx="1.75" fill="#141414" />
-      </>
-    )}
+    <g className="bot-eyes bot-eyes-slow">
+      {mood === 'shielded' ? (
+        <>
+          <rect x="12" y="18" width="20" height="7" rx="3.5" fill="#141414" />
+          <circle cx="17.5" cy="21.5" r="1.4" fill="#FBBF24" />
+          <circle cx="26.5" cy="21.5" r="1.4" fill="#FBBF24" />
+        </>
+      ) : (
+        <>
+          <rect x="16" y="19" width="3.5" height="6" rx="1.75" fill="#141414" />
+          <rect x="24.5" y="19" width="3.5" height="6" rx="1.75" fill="#141414" />
+        </>
+      )}
+    </g>
   </svg>
 );

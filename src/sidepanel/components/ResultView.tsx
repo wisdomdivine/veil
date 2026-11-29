@@ -1,17 +1,11 @@
 import React, { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import {
-  ArrowDown01Icon,
-  ArrowRight01Icon,
-  Cancel01Icon,
-  Copy01Icon,
-  Cursor01Icon,
-  Tick02Icon,
-} from '@hugeicons/core-free-icons';
+import { Cancel01Icon, Copy01Icon, Cursor01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import type { AnalyzeResult } from '../../ai/inference';
 import type { FindingItem } from '../../ai/parser';
 import { clearPageHighlights, highlightFindingOnActiveTab } from '../../chrome/pageBridge';
 import type { EntityCategory } from '../../redact';
+import { Collapsible } from './Collapsible';
 import { CloudBot, LocalBot } from './PersonalityBots';
 
 interface ResultViewProps {
@@ -71,8 +65,6 @@ export const ResultView: React.FC<ResultViewProps> = ({
   streamingSourceHint,
   streamingMarkdown,
 }) => {
-  const [traceOpen, setTraceOpen] = useState(false);
-  const [payloadOpen, setPayloadOpen] = useState(false);
   const [copiedPayload, setCopiedPayload] = useState(false);
   const [highlightNote, setHighlightNote] = useState<string | null>(null);
   const [hasActiveMarker, setHasActiveMarker] = useState(false);
@@ -90,9 +82,18 @@ export const ResultView: React.FC<ResultViewProps> = ({
             <div className="result-sub">Writing a plain explanation now.</div>
           </div>
         </div>
-        <p className="summary-prose" style={{ whiteSpace: 'pre-wrap' }}>
-          {streamingMarkdown ? cleanProse(streamingMarkdown) : 'Checking your text privately...'}
-        </p>
+
+        {streamingMarkdown ? (
+          <p className="summary-prose" style={{ whiteSpace: 'pre-wrap' }}>
+            {cleanProse(streamingMarkdown)}
+          </p>
+        ) : (
+          <div className="loading-bars" aria-hidden="true">
+            <div className="loading-bar" style={{ width: '92%' }} />
+            <div className="loading-bar" style={{ width: '78%', animationDelay: '150ms' }} />
+            <div className="loading-bar" style={{ width: '64%', animationDelay: '300ms' }} />
+          </div>
+        )}
       </div>
     );
   }
@@ -131,7 +132,6 @@ export const ResultView: React.FC<ResultViewProps> = ({
 
   return (
     <div className="result-stack">
-      {/* Truthful Source Header */}
       <div className="result-head">
         {isLocal ? <LocalBot mood="happy" size={36} /> : <CloudBot mood="shielded" size={36} />}
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -151,136 +151,123 @@ export const ResultView: React.FC<ResultViewProps> = ({
         </div>
       </div>
 
-      {/* Collapsible Work Trace */}
-      <div>
-        <button
-          type="button"
-          className="trace-toggle"
-          onClick={() => setTraceOpen((prev) => !prev)}
-        >
-          <span className="tnum">Worked for {durationLabel}</span>
-          <HugeiconsIcon
-            icon={traceOpen ? ArrowDown01Icon : ArrowRight01Icon}
-            size={14}
-            strokeWidth={1.8}
-          />
-        </button>
-
-        {traceOpen && (
-          <div className="trace-list">
-            {result.traceSteps.map((step) => (
-              <div key={step.id} className="trace-node">
-                <span className={`trace-dot ${step.actor}`} />
-                <span className="trace-label">{step.label}</span>
-                {step.detail && <span className="trace-detail">{step.detail}</span>}
-              </div>
-            ))}
-            <div className="trace-node">
-              <span className="trace-dot local" />
-              <span className="trace-label">Why it ran here</span>
-              <span className="trace-detail">{result.routeReason}</span>
+      <Collapsible title={<span className="tnum">Worked for {durationLabel}</span>} defaultOpen={false}>
+        <div className="trace-list">
+          {result.traceSteps.map((step, idx) => (
+            <div
+              key={step.id}
+              className="trace-node"
+              style={{ animationDelay: `${idx * 45}ms` }}
+            >
+              <span className={`trace-dot ${step.actor}`} />
+              <span className="trace-label">{step.label}</span>
+              {step.detail && <span className="trace-detail">{step.detail}</span>}
             </div>
+          ))}
+          <div
+            className="trace-node"
+            style={{ animationDelay: `${result.traceSteps.length * 45}ms` }}
+          >
+            <span className="trace-dot local" />
+            <span className="trace-label">Why it ran here</span>
+            <span className="trace-detail">{result.routeReason}</span>
           </div>
-        )}
-      </div>
+        </div>
+      </Collapsible>
 
-      {/* Main Content */}
       {result.parsed.parsedCleanly ? (
         <>
           {result.parsed.summary && (
             <section className="content-section">
-              <h3 className="section-heading">Summary</h3>
-              <p className="summary-prose">{cleanProse(result.parsed.summary)}</p>
+              <Collapsible title="Summary" defaultOpen={true}>
+                <p className="summary-prose">{cleanProse(result.parsed.summary)}</p>
+              </Collapsible>
             </section>
           )}
 
           {result.parsed.keyDetails.length > 0 && (
             <section className="content-section">
-              <h3 className="section-heading">Key details</h3>
-              <ul className="clean-list">
-                {result.parsed.keyDetails.map((detail, i) => (
-                  <li key={i}>{cleanProse(detail)}</li>
-                ))}
-              </ul>
+              <Collapsible title="Key details" defaultOpen={true}>
+                <ul className="clean-list">
+                  {result.parsed.keyDetails.map((detail, i) => (
+                    <li key={i}>{cleanProse(detail)}</li>
+                  ))}
+                </ul>
+              </Collapsible>
             </section>
           )}
 
           {result.parsed.findings.length > 0 && (
             <section className="content-section">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h3 className="section-heading">Things to watch</h3>
-                {hasActiveMarker && (
-                  <button type="button" className="text-action" onClick={handleClearMarkers}>
-                    <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={1.8} />
-                    Clear markers
-                  </button>
-                )}
-              </div>
+              <Collapsible
+                title="Things to watch"
+                defaultOpen={true}
+                rightSlot={
+                  hasActiveMarker ? (
+                    <button type="button" className="text-action" onClick={handleClearMarkers}>
+                      <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={1.8} />
+                      Clear markers
+                    </button>
+                  ) : undefined
+                }
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {highlightNote && <div className="quiet-note">{highlightNote}</div>}
 
-              {highlightNote && <div className="quiet-note">{highlightNote}</div>}
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                {result.parsed.findings.map((item) => (
-                  <article key={item.id} className={`finding-row ${item.severity}`}>
-                    <div className="finding-top">
-                      <span className="finding-title">{cleanProse(item.title)}</span>
-                      <span className="finding-level">{SEVERITY_LABEL[item.severity]}</span>
-                    </div>
-                    {item.quote && <div className="finding-quote">"{cleanProse(item.quote)}"</div>}
-                    <p className="finding-reason">{cleanProse(item.reason)}</p>
-                    {item.quote && (
-                      <button
-                        type="button"
-                        className="text-action"
-                        style={{ alignSelf: 'flex-start', paddingLeft: 0 }}
-                        onClick={() => handleSpotOnPage(item)}
-                      >
-                        <HugeiconsIcon icon={Cursor01Icon} size={13} strokeWidth={1.8} />
-                        Show on page
-                      </button>
-                    )}
-                  </article>
-                ))}
-              </div>
+                  {result.parsed.findings.map((item, idx) => (
+                    <article
+                      key={item.id}
+                      className={`finding-row ${item.severity}`}
+                      style={{ animationDelay: `${idx * 50}ms` }}
+                    >
+                      <div className="finding-top">
+                        <span className="finding-title">{cleanProse(item.title)}</span>
+                        <span className="finding-level">{SEVERITY_LABEL[item.severity]}</span>
+                      </div>
+                      {item.quote && <div className="finding-quote">"{cleanProse(item.quote)}"</div>}
+                      <p className="finding-reason">{cleanProse(item.reason)}</p>
+                      {item.quote && (
+                        <button
+                          type="button"
+                          className="text-action"
+                          style={{ alignSelf: 'flex-start', paddingLeft: 0 }}
+                          onClick={() => handleSpotOnPage(item)}
+                        >
+                          <HugeiconsIcon icon={Cursor01Icon} size={13} strokeWidth={1.8} />
+                          Show on page
+                        </button>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </Collapsible>
             </section>
           )}
 
           {result.parsed.questions.length > 0 && (
             <section className="content-section">
-              <h3 className="section-heading">Questions to ask</h3>
-              <ul className="clean-list">
-                {result.parsed.questions.map((q, i) => (
-                  <li key={i}>{cleanProse(q)}</li>
-                ))}
-              </ul>
+              <Collapsible title="Questions to ask" defaultOpen={true}>
+                <ul className="clean-list">
+                  {result.parsed.questions.map((q, i) => (
+                    <li key={i}>{cleanProse(q)}</li>
+                  ))}
+                </ul>
+              </Collapsible>
             </section>
           )}
         </>
       ) : (
         <section className="content-section">
-          <h3 className="section-heading">Explanation</h3>
-          <p className="summary-prose" style={{ whiteSpace: 'pre-wrap' }}>
-            {cleanProse(result.markdown)}
-          </p>
+          <Collapsible title="Explanation" defaultOpen={true}>
+            <p className="summary-prose" style={{ whiteSpace: 'pre-wrap' }}>
+              {cleanProse(result.markdown)}
+            </p>
+          </Collapsible>
         </section>
       )}
 
-      {/* Egress Inspector */}
       <div className="content-section">
-        <button
-          type="button"
-          className="trace-toggle"
-          onClick={() => setPayloadOpen((prev) => !prev)}
-        >
-          <span>See what went to the cloud</span>
-          <HugeiconsIcon
-            icon={payloadOpen ? ArrowDown01Icon : ArrowRight01Icon}
-            size={14}
-            strokeWidth={1.8}
-          />
-        </button>
-
-        {payloadOpen && (
+        <Collapsible title="See what went to the cloud" defaultOpen={false}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {result.payloadSent === null ? (
               <div className="quiet-note" style={{ color: 'var(--local-fg)' }}>
@@ -301,7 +288,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
               </>
             )}
           </div>
-        )}
+        </Collapsible>
       </div>
 
       {result.usedDirectLocalFallback && (

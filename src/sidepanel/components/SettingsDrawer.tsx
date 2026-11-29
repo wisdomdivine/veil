@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon, RefreshIcon } from '@hugeicons/core-free-icons';
+import { AiLockIcon, Cancel01Icon, RefreshIcon } from '@hugeicons/core-free-icons';
 import type { RoutingPreference } from '../../ai/inference';
 import type { DlpPolicyConfig, FirebaseEnvStatus } from '../../firebase';
+import { Collapsible } from './Collapsible';
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -37,12 +38,23 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   onRefreshPolicy,
   refreshingPolicy,
 }) => {
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   const isLocalOnly = routing === 'local-only';
 
   return (
-    <div className="drawer-backdrop" onClick={onClose}>
+    <div
+      className={`drawer-backdrop ${open ? 'open' : ''}`}
+      aria-hidden={!open}
+      onClick={onClose}
+    >
       <aside className="drawer-panel" onClick={(e) => e.stopPropagation()} aria-label="Settings">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Settings</h2>
@@ -132,59 +144,76 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
           <label htmlFor="extra-terms" className="setting-label">
             Words to always hide
           </label>
           <div className="setting-desc">
             Separate words or company names with commas.
           </div>
-          <input
-            id="extra-terms"
-            type="text"
-            className="textarea-clean"
-            style={{ minHeight: 38, resize: 'none' }}
-            placeholder="Acme Corp, Project Orion"
-            value={extraTermsText}
-            onChange={(e) => onExtraTermsChange(e.target.value)}
-          />
+          <div className="custom-field">
+            <span className="custom-field-icon">
+              <HugeiconsIcon icon={AiLockIcon} size={14} strokeWidth={1.8} />
+            </span>
+            <input
+              id="extra-terms"
+              type="text"
+              className="custom-input-el"
+              placeholder="Acme Corp, Project Orion"
+              value={extraTermsText}
+              onChange={(e) => onExtraTermsChange(e.target.value)}
+            />
+            {extraTermsText && (
+              <button
+                type="button"
+                className="custom-clear-btn"
+                aria-label="Clear extra words"
+                onClick={() => onExtraTermsChange('')}
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2} />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="content-section">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span className="setting-label">Team rules</span>
-            <button
-              type="button"
-              className="text-action"
-              onClick={onRefreshPolicy}
-              disabled={refreshingPolicy}
-            >
-              <HugeiconsIcon icon={RefreshIcon} size={13} strokeWidth={1.8} />
-              {refreshingPolicy ? 'Refreshing' : 'Refresh'}
-            </button>
-          </div>
-
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div>
-              Source: {policy.configSource === 'remote' ? 'Live from Firebase' : 'Built in defaults'}
-            </div>
-            <div className="tnum">
-              Local limit: {policy.localCharLimit.toLocaleString()} characters
-            </div>
-            <div>Cloud model: {policy.cloudModel}</div>
-            <div>Cloud help: {policy.cloudEnabled ? 'Allowed' : 'Paused by rule'}</div>
-            <div>Local only sites: {policy.strictLocalDomains.join(', ') || 'None'}</div>
-            {!envStatus.configured && (
-              <div style={{ color: 'var(--cloud-fg)', marginTop: 4 }}>
-                Firebase keys are not in .env.local yet. Check SETUP.md for steps.
+          <Collapsible
+            title="Team rules"
+            defaultOpen={true}
+            rightSlot={
+              <button
+                type="button"
+                className="text-action"
+                onClick={onRefreshPolicy}
+                disabled={refreshingPolicy}
+              >
+                <HugeiconsIcon icon={RefreshIcon} size={13} strokeWidth={1.8} />
+                {refreshingPolicy ? 'Refreshing' : 'Refresh'}
+              </button>
+            }
+          >
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div>
+                Source: {policy.configSource === 'remote' ? 'Live from Firebase' : 'Built in defaults'}
               </div>
-            )}
-            {policy.fetchError && (
-              <div style={{ color: 'var(--text-muted)' }}>
-                Using cached rules right now.
+              <div className="tnum">
+                Local limit: {policy.localCharLimit.toLocaleString()} characters
               </div>
-            )}
-          </div>
+              <div>Cloud model: {policy.cloudModel}</div>
+              <div>Cloud help: {policy.cloudEnabled ? 'Allowed' : 'Paused by rule'}</div>
+              <div>Local only sites: {policy.strictLocalDomains.join(', ') || 'None'}</div>
+              {!envStatus.configured && (
+                <div style={{ color: 'var(--cloud-fg)', marginTop: 4 }}>
+                  Firebase keys are not in .env.local yet. Check SETUP.md for steps.
+                </div>
+              )}
+              {policy.fetchError && (
+                <div style={{ color: 'var(--text-muted)' }}>
+                  Using cached rules right now.
+                </div>
+              )}
+            </div>
+          </Collapsible>
         </div>
       </aside>
     </div>

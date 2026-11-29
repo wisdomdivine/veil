@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Alert02Icon,
   ArrowRight01Icon,
+  Cancel01Icon,
   CodeIcon,
   CursorMagicSelection02Icon,
   FileSearchIcon,
@@ -33,6 +34,7 @@ import {
 } from '../firebase';
 import { SAMPLE_DOCUMENTS, type AnalysisPreset, type SampleDocument } from '../samples';
 import { AgentBridgeTab } from './components/AgentBridgeTab';
+import { CustomSelect } from './components/CustomSelect';
 import { CloudBot, LocalBot, VaultBot } from './components/PersonalityBots';
 import { ResultView } from './components/ResultView';
 import { SettingsDrawer } from './components/SettingsDrawer';
@@ -107,6 +109,16 @@ export default function App() {
   const matchedDomainRule = useMemo(
     () => matchesStrictLocalDomain(activeTab?.url, policy.strictLocalDomains),
     [activeTab, policy.strictLocalDomains]
+  );
+
+  const sampleOptions = useMemo(
+    () =>
+      SAMPLE_DOCUMENTS.map((sample) => ({
+        value: sample.id,
+        label: sample.title,
+        hint: sample.subtitle,
+      })),
+    []
   );
 
   const handleRefreshPolicy = async () => {
@@ -213,7 +225,6 @@ export default function App() {
 
   return (
     <div className="veil-shell">
-      {/* Header */}
       <header className="veil-header">
         <div className="veil-brand">
           <VeilLogo variant={theme === 'dark' ? 'white' : 'color'} size={22} />
@@ -240,7 +251,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* No-wrap scrollable tabs */}
       <nav className="nav-tabs" aria-label="Input source">
         <button
           type="button"
@@ -276,7 +286,6 @@ export default function App() {
         </button>
       </nav>
 
-      {/* Main Workspace */}
       {sourceTab === 'bridge' ? (
         <AgentBridgeTab
           sourceText={bridgeSourceText}
@@ -285,7 +294,7 @@ export default function App() {
         />
       ) : (
         <>
-          <div className="workspace">
+          <div key={sourceTab} className="workspace tab-stage">
             <div className="preset-strip" role="tablist" aria-label="What are you checking">
               <button
                 type="button"
@@ -330,22 +339,16 @@ export default function App() {
                 }}
               >
                 <div className="sample-row">
-                  <select
-                    className="sample-select"
-                    aria-label="Try a sample"
+                  <CustomSelect
+                    ariaLabel="Try a sample"
                     value={selectedSampleId}
-                    onChange={(e) => {
-                      const found = SAMPLE_DOCUMENTS.find((s) => s.id === e.target.value);
+                    placeholder="Try a sample"
+                    options={sampleOptions}
+                    onChange={(val) => {
+                      const found = SAMPLE_DOCUMENTS.find((s) => s.id === val);
                       if (found) handleSelectSample(found);
                     }}
-                  >
-                    <option value="">Try a sample</option>
-                    {SAMPLE_DOCUMENTS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.title}
-                      </option>
-                    ))}
-                  </select>
+                  />
 
                   <button
                     type="button"
@@ -364,17 +367,35 @@ export default function App() {
                   />
                 </div>
 
-                <textarea
-                  className="textarea-clean"
-                  placeholder="Paste a lease, hospital bill, contract, or error log here"
-                  value={pasteText}
-                  onChange={(e) => {
-                    setPasteText(e.target.value);
-                    setSelectedSampleId('');
-                  }}
-                />
-                <div className="quiet-note tnum">
-                  {activeCharCount.toLocaleString()} characters
+                <div className="custom-textarea-shell">
+                  <textarea
+                    className="custom-textarea-el"
+                    placeholder="Paste a lease, hospital bill, contract, or error log here"
+                    value={pasteText}
+                    onChange={(e) => {
+                      setPasteText(e.target.value);
+                      setSelectedSampleId('');
+                    }}
+                  />
+                  <div className="custom-textarea-foot">
+                    <span className="quiet-note tnum">
+                      {activeCharCount.toLocaleString()} characters
+                    </span>
+                    {pasteText && (
+                      <button
+                        type="button"
+                        className="text-action"
+                        style={{ padding: '3px 7px' }}
+                        onClick={() => {
+                          setPasteText('');
+                          setSelectedSampleId('');
+                        }}
+                      >
+                        <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={1.8} />
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
