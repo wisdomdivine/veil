@@ -44,6 +44,37 @@ import { WalkthroughOverlay } from './components/WalkthroughOverlay';
 type SourceTab = 'page' | 'selection' | 'paste' | 'bridge';
 const TOUR_STORAGE_KEY = 'veil_tour_completed_v1';
 
+const PRESET_COPY: Record<
+  AnalysisPreset,
+  {
+    samplePlaceholder: string;
+    pastePlaceholder: string;
+    pageHint: string;
+    selectionHint: string;
+    emptyHeadline: string;
+    emptyBody: string;
+  }
+> = {
+  contract: {
+    samplePlaceholder: 'Try a contract sample',
+    pastePlaceholder: 'Paste a lease, hospital bill, contract, or policy here',
+    pageHint: 'Focuses on costs, renewal traps, deadlines, and fine print.',
+    selectionHint: 'Highlight a clause, bill section, or fine print on the open tab first.',
+    emptyHeadline: 'Understand leases, bills, and contracts without sharing secrets',
+    emptyBody:
+      'Short documents stay inside Chrome on your device. Longer agreements hide names, accounts, and addresses before cloud help.',
+  },
+  incident: {
+    samplePlaceholder: 'Try a log sample',
+    pastePlaceholder: 'Paste an error log, stack trace, config file, or support ticket here',
+    pageHint: 'Focuses on root causes, leaked keys, failing services, and fixes.',
+    selectionHint: 'Highlight an error message, log block, or config snippet on the open tab first.',
+    emptyHeadline: 'Debug stack traces and error dumps without leaking keys or logins',
+    emptyBody:
+      'Short logs stay inside Chrome on your device. Longer dumps hide tokens, database strings, and user emails before cloud help.',
+  },
+};
+
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [preset, setPreset] = useState<AnalysisPreset>('contract');
@@ -145,15 +176,36 @@ export default function App() {
     [activeTab, policy.strictLocalDomains]
   );
 
+  const presetCopy = PRESET_COPY[preset];
+
+  const filteredSamples = useMemo(
+    () => SAMPLE_DOCUMENTS.filter((sample) => sample.preset === preset),
+    [preset]
+  );
+
   const sampleOptions = useMemo(
     () =>
-      SAMPLE_DOCUMENTS.map((sample) => ({
+      filteredSamples.map((sample) => ({
         value: sample.id,
         label: sample.title,
         hint: sample.subtitle,
       })),
-    []
+    [filteredSamples]
   );
+
+  const handlePresetChange = (nextPreset: AnalysisPreset) => {
+    if (nextPreset === preset) return;
+    setPreset(nextPreset);
+    setErrorMsg(null);
+    if (selectedSampleId) {
+      const currentSample = SAMPLE_DOCUMENTS.find((sample) => sample.id === selectedSampleId);
+      if (currentSample && currentSample.preset !== nextPreset) {
+        setSelectedSampleId('');
+        setPasteText('');
+        setResult(null);
+      }
+    }
+  };
 
   const handleRefreshPolicy = async () => {
     setRefreshingPolicy(true);
@@ -336,7 +388,7 @@ export default function App() {
                 role="tab"
                 aria-selected={preset === 'contract'}
                 className={`preset-link ${preset === 'contract' ? 'active' : ''}`}
-                onClick={() => setPreset('contract')}
+                onClick={() => handlePresetChange('contract')}
               >
                 Contracts and bills
               </button>
@@ -345,21 +397,24 @@ export default function App() {
                 role="tab"
                 aria-selected={preset === 'incident'}
                 className={`preset-link ${preset === 'incident' ? 'active' : ''}`}
-                onClick={() => setPreset('incident')}
+                onClick={() => handlePresetChange('incident')}
               >
                 Code and logs
               </button>
             </div>
 
             {sourceTab === 'page' && (
-              <div className="page-line">
-                {activeTab?.title || 'Open any page you want Veil to explain'}
+              <div key={`page-${preset}`} className="preset-fade" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div className="page-line">
+                  {activeTab?.title || 'Open any page you want Veil to explain'}
+                </div>
+                <div className="quiet-note">{presetCopy.pageHint}</div>
               </div>
             )}
 
             {sourceTab === 'selection' && (
-              <div className="quiet-note">
-                Highlight any paragraph or log snippet on the open tab first.
+              <div key={`selection-${preset}`} className="quiet-note preset-fade">
+                {presetCopy.selectionHint}
               </div>
             )}
 
@@ -375,9 +430,9 @@ export default function App() {
               >
                 <div className="sample-row">
                   <CustomSelect
-                    ariaLabel="Try a sample"
+                    ariaLabel={presetCopy.samplePlaceholder}
                     value={selectedSampleId}
-                    placeholder="Try a sample"
+                    placeholder={presetCopy.samplePlaceholder}
                     options={sampleOptions}
                     onChange={(val) => {
                       const found = SAMPLE_DOCUMENTS.find((s) => s.id === val);
@@ -405,7 +460,7 @@ export default function App() {
                 <div className="custom-textarea-shell">
                   <textarea
                     className="custom-textarea-el"
-                    placeholder="Paste a lease, hospital bill, contract, or error log here"
+                    placeholder={presetCopy.pastePlaceholder}
                     value={pasteText}
                     onChange={(e) => {
                       setPasteText(e.target.value);
@@ -510,24 +565,30 @@ export default function App() {
               streamingMarkdown={streamingText}
             />
           ) : (
-            <section className="empty-space">
+            <section key={preset} className="empty-space preset-fade">
               <div className="bots-row">
-                <LocalBot mood="happy" size={34} />
-                <VaultBot mood="idle" size={32} />
-                <CloudBot mood="shielded" size={34} />
+                {preset === 'incident' ? (
+                  <>
+                    <VaultBot mood="shielded" size={34} />
+                    <LocalBot mood="working" size={32} />
+                    <CloudBot mood="shielded" size={34} />
+                  </>
+                ) : (
+                  <>
+                    <LocalBot mood="happy" size={34} />
+                    <VaultBot mood="idle" size={32} />
+                    <CloudBot mood="shielded" size={34} />
+                  </>
+                )}
               </div>
 
               <div>
-                <h2 className="empty-headline">
-                  Understand fine print and error logs without sharing secrets
-                </h2>
-                <p className="empty-body">
-                  Short text stays inside Chrome on your machine. Longer files hide names, keys, and numbers before cloud help, then restore them for you.
-                </p>
+                <h2 className="empty-headline">{presetCopy.emptyHeadline}</h2>
+                <p className="empty-body">{presetCopy.emptyBody}</p>
               </div>
 
               <div className="sample-links">
-                {SAMPLE_DOCUMENTS.map((sample) => (
+                {filteredSamples.map((sample) => (
                   <button
                     key={sample.id}
                     type="button"

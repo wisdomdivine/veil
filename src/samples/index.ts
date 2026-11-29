@@ -64,6 +64,29 @@ Trace:
   Fallback webhook failed: 502 Bad Gateway from internal host 192.168.14.88:8080.
   Temporary card token check failed for card 4111-1111-1111-1111 on retry #4.`;
 
+const LONG_INCIDENT_CHUNKS = Array.from({ length: 18 }, (_, idx) => {
+  const shard = idx + 1;
+  return `[2026-11-29T14:${String(shard).padStart(2, '0')}:09Z] WARN worker-eu-${shard} (host 10.88.14.${shard + 10})
+Trace chunk #${shard}: Downstream retry exhausted on shard ${shard} after TLS handshake reset (504 Gateway Timeout).
+Auth context refresh skipped for account CUS-771204 because cache lock exceeded 4500ms while draining queue checkout-events-${shard}.
+Recommendation cue: Check replica pool saturation, circuit breaker threshold, and retry backoff jitter before re-enabling webhook fanout.`;
+}).join('\n\n');
+
+const LONG_INCIDENT_TEXT = `[2026-11-29T14:00:02Z] SEV1 INCIDENT SUMMARY — payments-gateway-eu (node 10.88.14.9)
+Incident Commander: Claire Bennett (claire.bennett@example.com) | Pager: (312) 555-0194
+Escalated Customer: Mateo Silva (mateo.silva@example.com)
+Environment Secrets Exposed in Unmasked Crash Output:
+  WEBHOOK_SECRET=whsec_demo_deploy_secret_99887766
+  DATABASE_URL=postgres://deploy_admin:N3v3rPushTh1s!@10.88.14.9:5432/checkout_eu
+  AWS_ACCESS_KEY_ID=AKIA9X8M7L6K5J4H3G2F
+  Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZXBsb3lfYm90Iiwicm9sZSI6Im93bmVyIiwiaWF0IjoxNzMyOTAwMDAwfQ.x9LmPqR4sT7uVwXyZ0aBcDeFgHiJkLmNoPqRsTuVwXy
+
+Root Exception:
+  TimeoutError: Connection terminated unexpectedly at PostgresPool.connect (src/db/pool.ts:142)
+  Secondary callback failed at webhook endpoint 192.168.42.18:8443 after 3 attempts.
+
+${LONG_INCIDENT_CHUNKS}`;
+
 const LONG_MSA_CLAUSES = Array.from({ length: 18 }, (_, idx) => {
   const sectionNum = idx + 4;
   return `SECTION ${sectionNum}. ENTERPRISE OPERATING COVENANT (${sectionNum}.1 - ${sectionNum}.4)
@@ -172,6 +195,25 @@ export const SAMPLE_DOCUMENTS: SampleDocument[] = [
       'DE89370400440532013000',
       '987-65-4321',
       'sk_live_NorthstarDemo99887766554433',
+    ],
+  },
+  {
+    id: 'long-incident',
+    title: 'Long deployment dump with keys',
+    subtitle: 'Over local limit, sends masked stack trace to cloud',
+    preset: 'incident',
+    text: LONG_INCIDENT_TEXT,
+    sensitiveMarkers: [
+      'Claire Bennett',
+      'claire.bennett@example.com',
+      '(312) 555-0194',
+      'Mateo Silva',
+      'mateo.silva@example.com',
+      'whsec_demo_deploy_secret_99887766',
+      'postgres://deploy_admin:N3v3rPushTh1s!@10.88.14.9:5432/checkout_eu',
+      'AKIA9X8M7L6K5J4H3G2F',
+      '10.88.14.9',
+      '192.168.42.18',
     ],
   },
 ];

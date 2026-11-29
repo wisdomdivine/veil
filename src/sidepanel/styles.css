@@ -557,6 +557,10 @@ textarea {
   animation: fade-slide-in 220ms var(--ease-out);
 }
 
+.preset-fade {
+  animation: fade-slide-in 200ms var(--ease-out);
+}
+
 .page-line {
   font-size: 13.5px;
   font-weight: 500;
