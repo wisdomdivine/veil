@@ -32,7 +32,7 @@ flowchart LR
 
 [![Watch the Veil demo](https://img.youtube.com/vi/YOUTUBE_ID/maxresdefault.jpg)](https://youtu.be/YOUTUBE_ID)
 
-> 2 min 21 sec recorded with Chrome DevTools Offline emulation for the on-device segment, Cloud Gemini live for the cloud escalation segment, and Firebase Remote Config governance enforcement.
+> 1 min 20 sec recorded with Chrome DevTools Offline emulation for the on-device segment, Cloud Gemini live for the cloud escalation segment, and Firebase Remote Config governance enforcement.
 
 ## Screenshots
 
