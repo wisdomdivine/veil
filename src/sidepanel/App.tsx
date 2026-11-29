@@ -2,16 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Alert02Icon,
-  Bug01Icon,
+  ArrowRight01Icon,
   CodeIcon,
   CursorMagicSelection02Icon,
-  File02Icon,
   FileSearchIcon,
   Globe02Icon,
-  LaptopIcon,
-  SecurityCheckIcon,
   Settings02Icon,
-  Shield01Icon,
   Upload01Icon,
 } from '@hugeicons/core-free-icons';
 import {
@@ -37,9 +33,10 @@ import {
 } from '../firebase';
 import { SAMPLE_DOCUMENTS, type AnalysisPreset, type SampleDocument } from '../samples';
 import { AgentBridgeTab } from './components/AgentBridgeTab';
-import { BotCursorTag, CloudBot, LocalBot, VaultBot } from './components/PersonalityBots';
+import { CloudBot, LocalBot, VaultBot } from './components/PersonalityBots';
 import { ResultView } from './components/ResultView';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { VeilLogo } from './components/VeilLogo';
 
 type SourceTab = 'page' | 'selection' | 'paste' | 'bridge';
 
@@ -203,51 +200,33 @@ export default function App() {
 
   const activeCharCount = sourceTab === 'paste' ? pasteText.length : lastScannedText.length;
 
-  const routeForecast = useMemo(() => {
-    if (matchedDomainRule && sourceTab !== 'paste') {
-      return `Locked to device for ${matchedDomainRule}`;
-    }
-    if (routing === 'local-only') return 'Stays on your device only';
-    if (!policy.cloudEnabled) return 'Cloud paused by team rules';
-    if (routing === 'force-cloud') return 'Will mask private info and ask cloud';
-    if (routing === 'force-on-device') return 'Will run on your device';
-    if (sourceTab === 'paste' && pasteText.length > policy.localCharLimit) {
-      return 'Over local limit, will mask info and ask cloud';
-    }
-    if (localModelStatus === 'ready') return 'Starts on your device, cloud backup if needed';
-    return 'Local model not ready, will mask info and ask cloud';
-  }, [matchedDomainRule, sourceTab, routing, policy, pasteText.length, localModelStatus]);
-
-  const localChipText = useMemo(() => {
-    if (localModelStatus === 'ready') return 'Local AI ready';
+  const localStatusLabel = useMemo(() => {
+    if (localModelStatus === 'ready') return 'Local ready';
     if (localModelStatus === 'downloading') {
-      return downloadPercent !== null ? `Loading ${downloadPercent}%` : 'Downloading AI';
+      return downloadPercent !== null ? `Loading ${downloadPercent}%` : 'Downloading';
     }
     if (localModelStatus === 'downloadable') return 'Enable local AI';
-    return 'Local AI off';
+    return 'Cloud mode';
   }, [localModelStatus, downloadPercent]);
 
   const bridgeSourceText = sourceTab === 'paste' && pasteText.trim() ? pasteText : lastScannedText;
 
   return (
     <div className="veil-shell">
+      {/* Header */}
       <header className="veil-header">
         <div className="veil-brand">
-          <div className="veil-logo-mark">
-            <HugeiconsIcon icon={Shield01Icon} size={16} strokeWidth={1.9} />
-          </div>
+          <VeilLogo variant={theme === 'dark' ? 'white' : 'color'} size={22} />
           <span className="veil-brand-title">Veil</span>
         </div>
 
         <div className="veil-header-actions">
           <button
             type="button"
-            className={`status-pill ${localModelStatus === 'downloadable' ? 'clickable' : ''}`}
+            className={`status-text ${localModelStatus === 'downloadable' ? 'clickable' : ''}`}
             onClick={handleWarmUpModel}
-            title="Chrome built in Gemini Nano status"
           >
-            <span className={`status-dot ${localModelStatus}`} />
-            <span>{localChipText}</span>
+            {localStatusLabel}
           </button>
 
           <button
@@ -256,177 +235,163 @@ export default function App() {
             onClick={() => setSettingsOpen(true)}
             aria-label="Open settings"
           >
-            <HugeiconsIcon icon={Settings02Icon} size={16} strokeWidth={1.7} />
+            <HugeiconsIcon icon={Settings02Icon} size={17} strokeWidth={1.7} />
           </button>
         </div>
       </header>
 
-      <div className="mode-row">
-        <div className="segmented" role="tablist" aria-label="Document type">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={preset === 'contract'}
-            className={`seg-btn ${preset === 'contract' ? 'active' : ''}`}
-            onClick={() => setPreset('contract')}
-          >
-            <HugeiconsIcon icon={File02Icon} size={13} strokeWidth={1.7} />
-            Contracts and bills
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={preset === 'incident'}
-            className={`seg-btn ${preset === 'incident' ? 'active' : ''}`}
-            onClick={() => setPreset('incident')}
-          >
-            <HugeiconsIcon icon={Bug01Icon} size={13} strokeWidth={1.7} />
-            Code and logs
-          </button>
-        </div>
+      {/* No-wrap scrollable tabs */}
+      <nav className="nav-tabs" aria-label="Input source">
+        <button
+          type="button"
+          className={`nav-tab ${sourceTab === 'page' ? 'active' : ''}`}
+          onClick={() => setSourceTab('page')}
+        >
+          <HugeiconsIcon icon={Globe02Icon} size={14} strokeWidth={1.7} />
+          This page
+        </button>
+        <button
+          type="button"
+          className={`nav-tab ${sourceTab === 'selection' ? 'active' : ''}`}
+          onClick={() => setSourceTab('selection')}
+        >
+          <HugeiconsIcon icon={CursorMagicSelection02Icon} size={14} strokeWidth={1.7} />
+          Selected
+        </button>
+        <button
+          type="button"
+          className={`nav-tab ${sourceTab === 'paste' ? 'active' : ''}`}
+          onClick={() => setSourceTab('paste')}
+        >
+          <HugeiconsIcon icon={FileSearchIcon} size={14} strokeWidth={1.7} />
+          Paste
+        </button>
+        <button
+          type="button"
+          className={`nav-tab ${sourceTab === 'bridge' ? 'active' : ''}`}
+          onClick={() => setSourceTab('bridge')}
+        >
+          <HugeiconsIcon icon={CodeIcon} size={14} strokeWidth={1.7} />
+          Other AI
+        </button>
+      </nav>
 
-        <span className={`policy-badge ${matchedDomainRule || routing === 'local-only' ? 'locked' : ''}`}>
-          <HugeiconsIcon icon={SecurityCheckIcon} size={12} strokeWidth={1.8} />
-          {matchedDomainRule ? 'Site locked local' : routing === 'local-only' ? 'Local only' : 'Privacy shield on'}
-        </span>
-      </div>
-
-      <section className="card">
-        <nav className="nav-tabs" aria-label="Input source">
-          <button
-            type="button"
-            className={`nav-tab ${sourceTab === 'page' ? 'active' : ''}`}
-            onClick={() => setSourceTab('page')}
-          >
-            <HugeiconsIcon icon={Globe02Icon} size={14} strokeWidth={1.7} />
-            This page
-          </button>
-          <button
-            type="button"
-            className={`nav-tab ${sourceTab === 'selection' ? 'active' : ''}`}
-            onClick={() => setSourceTab('selection')}
-          >
-            <HugeiconsIcon icon={CursorMagicSelection02Icon} size={14} strokeWidth={1.7} />
-            Selected
-          </button>
-          <button
-            type="button"
-            className={`nav-tab ${sourceTab === 'paste' ? 'active' : ''}`}
-            onClick={() => setSourceTab('paste')}
-          >
-            <HugeiconsIcon icon={FileSearchIcon} size={14} strokeWidth={1.7} />
-            Paste
-          </button>
-          <button
-            type="button"
-            className={`nav-tab ${sourceTab === 'bridge' ? 'active' : ''}`}
-            onClick={() => setSourceTab('bridge')}
-          >
-            <HugeiconsIcon icon={CodeIcon} size={14} strokeWidth={1.7} />
-            Other AI
-          </button>
-        </nav>
-
-        {sourceTab === 'page' && (
-          <div className="page-preview-box">
-            <div className="page-title-line">{activeTab?.title || 'Ready to read open tab'}</div>
-            <div className="page-url-line">
-              {activeTab?.url || 'Open any webpage, bill, dashboard, or contract'}
-            </div>
-          </div>
-        )}
-
-        {sourceTab === 'selection' && (
-          <div className="page-preview-box">
-            <div className="page-title-line">Highlighted text on current tab</div>
-            <div className="page-url-line">
-              Select a paragraph, clause, or stack trace on the page before checking
-            </div>
-          </div>
-        )}
-
-        {sourceTab === 'paste' && (
-          <div
-            style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const dropped = e.dataTransfer.files?.[0] ?? null;
-              void handleFileChange(dropped);
-            }}
-          >
-            <div className="sample-row">
-              <select
-                className="sample-select"
-                aria-label="Try a sample document"
-                value={selectedSampleId}
-                onChange={(e) => {
-                  const found = SAMPLE_DOCUMENTS.find((s) => s.id === e.target.value);
-                  if (found) handleSelectSample(found);
-                }}
-              >
-                <option value="">Try a sample document</option>
-                {SAMPLE_DOCUMENTS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.title}
-                  </option>
-                ))}
-              </select>
-
+      {/* Main Workspace */}
+      {sourceTab === 'bridge' ? (
+        <AgentBridgeTab
+          sourceText={bridgeSourceText}
+          extraTerms={[...policy.orgRedactionTerms, ...extraTerms]}
+          lastPlaceholderMap={result?.redaction.placeholderMap ?? {}}
+        />
+      ) : (
+        <>
+          <div className="workspace">
+            <div className="preset-strip" role="tablist" aria-label="What are you checking">
               <button
                 type="button"
-                className="upload-link"
-                onClick={() => fileInputRef.current?.click()}
+                role="tab"
+                aria-selected={preset === 'contract'}
+                className={`preset-link ${preset === 'contract' ? 'active' : ''}`}
+                onClick={() => setPreset('contract')}
               >
-                <HugeiconsIcon icon={Upload01Icon} size={13} strokeWidth={1.8} />
-                Load file
+                Contracts and bills
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".txt,.md,.log,.json,.csv"
-                hidden
-                onChange={(e) => void handleFileChange(e.target.files?.[0] ?? null)}
-              />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={preset === 'incident'}
+                className={`preset-link ${preset === 'incident' ? 'active' : ''}`}
+                onClick={() => setPreset('incident')}
+              >
+                Code and logs
+              </button>
             </div>
 
-            <textarea
-              className="textarea-clean"
-              placeholder="Paste a lease, hospital bill, contract, or error log, or drop a text file here"
-              value={pasteText}
-              onChange={(e) => {
-                setPasteText(e.target.value);
-                setSelectedSampleId('');
-              }}
-            />
-          </div>
-        )}
+            {sourceTab === 'page' && (
+              <div className="page-line">
+                {activeTab?.title || 'Open any page you want Veil to explain'}
+              </div>
+            )}
 
-        {sourceTab === 'bridge' ? (
-          <AgentBridgeTab
-            sourceText={bridgeSourceText}
-            extraTerms={[...policy.orgRedactionTerms, ...extraTerms]}
-            lastPlaceholderMap={result?.redaction.placeholderMap ?? {}}
-          />
-        ) : (
-          <>
-            <div className="action-meta">
-              <span className="tnum">
-                {sourceTab === 'paste'
-                  ? `${activeCharCount.toLocaleString()} characters`
-                  : 'Reads directly from tab'}
-              </span>
-              <span>{routeForecast}</span>
-            </div>
+            {sourceTab === 'selection' && (
+              <div className="quiet-note">
+                Highlight any paragraph or log snippet on the open tab first.
+              </div>
+            )}
 
-            <div className="action-buttons">
+            {sourceTab === 'paste' && (
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const dropped = e.dataTransfer.files?.[0] ?? null;
+                  void handleFileChange(dropped);
+                }}
+              >
+                <div className="sample-row">
+                  <select
+                    className="sample-select"
+                    aria-label="Try a sample"
+                    value={selectedSampleId}
+                    onChange={(e) => {
+                      const found = SAMPLE_DOCUMENTS.find((s) => s.id === e.target.value);
+                      if (found) handleSelectSample(found);
+                    }}
+                  >
+                    <option value="">Try a sample</option>
+                    {SAMPLE_DOCUMENTS.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.title}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <HugeiconsIcon icon={Upload01Icon} size={14} strokeWidth={1.8} />
+                    Load file
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".txt,.md,.log,.json,.csv"
+                    hidden
+                    onChange={(e) => void handleFileChange(e.target.files?.[0] ?? null)}
+                  />
+                </div>
+
+                <textarea
+                  className="textarea-clean"
+                  placeholder="Paste a lease, hospital bill, contract, or error log here"
+                  value={pasteText}
+                  onChange={(e) => {
+                    setPasteText(e.target.value);
+                    setSelectedSampleId('');
+                  }}
+                />
+                <div className="quiet-note tnum">
+                  {activeCharCount.toLocaleString()} characters
+                </div>
+              </div>
+            )}
+
+            {matchedDomainRule && sourceTab !== 'paste' && (
+              <div className="quiet-note" style={{ color: 'var(--local-fg)' }}>
+                Your team rules keep {matchedDomainRule} strictly on your device.
+              </div>
+            )}
+
+            <div className="action-row">
               <button
                 type="button"
                 className="btn-primary"
                 disabled={loading || (sourceTab === 'paste' && !pasteText.trim())}
                 onClick={() => void handleRunAnalysis(false)}
               >
-                <HugeiconsIcon icon={LaptopIcon} size={15} strokeWidth={1.8} />
                 {loading ? 'Checking safely' : 'Check safely'}
               </button>
 
@@ -436,108 +401,91 @@ export default function App() {
                   className="btn-secondary"
                   disabled={loading || (sourceTab === 'paste' && !pasteText.trim())}
                   onClick={() => void handleRunAnalysis(true)}
-                  title="Scans masked text using cloud tools to mark risky lines on the page"
                 >
-                  <HugeiconsIcon icon={CursorMagicSelection02Icon} size={14} strokeWidth={1.8} />
                   Deep scan
                 </button>
               )}
             </div>
-          </>
-        )}
-      </section>
+          </div>
 
-      {errorMsg && (
-        <div className="error-box" role="alert">
-          <HugeiconsIcon icon={Alert02Icon} size={17} strokeWidth={1.8} />
-          <div>{errorMsg}</div>
-        </div>
-      )}
+          {errorMsg && (
+            <div className="error-line" role="alert">
+              <HugeiconsIcon icon={Alert02Icon} size={16} strokeWidth={1.8} />
+              <div>{errorMsg}</div>
+            </div>
+          )}
 
-      {(loading || result) && sourceTab !== 'bridge' ? (
-        <ResultView
-          result={
-            result ?? {
-              markdown: '',
-              parsed: {
-                summary: '',
-                keyDetails: [],
-                findings: [],
-                questions: [],
-                parsedCleanly: false,
-                rawMarkdown: '',
-              },
-              source: streamingHint,
-              durationMs: 0,
-              payloadSent: null,
-              redaction: {
-                redactedText: '',
-                matches: [],
-                placeholderMap: {},
-                stats: {
-                  totalMatches: 0,
-                  uniqueEntities: 0,
-                  byCategory: {},
-                  semanticEntitiesAdded: 0,
-                },
-              },
-              routeReason: '',
-              traceSteps: [],
-              toolCallsCount: 0,
-              estimatedCloudTokensSaved: 0,
-              usedDirectLocalFallback: false,
-            }
-          }
-          isStreaming={loading}
-          streamingSourceHint={streamingHint}
-          streamingMarkdown={streamingText}
-        />
-      ) : (
-        sourceTab !== 'bridge' && (
-          <section className="empty-hero">
-            <div className="bot-stage">
-              <div className="bots-trio">
-                <LocalBot mood="happy" size={40} />
-                <VaultBot mood="idle" size={38} />
-                <CloudBot mood="shielded" size={40} />
+          {loading || result ? (
+            <ResultView
+              result={
+                result ?? {
+                  markdown: '',
+                  parsed: {
+                    summary: '',
+                    keyDetails: [],
+                    findings: [],
+                    questions: [],
+                    parsedCleanly: false,
+                    rawMarkdown: '',
+                  },
+                  source: streamingHint,
+                  durationMs: 0,
+                  payloadSent: null,
+                  redaction: {
+                    redactedText: '',
+                    matches: [],
+                    placeholderMap: {},
+                    stats: {
+                      totalMatches: 0,
+                      uniqueEntities: 0,
+                      byCategory: {},
+                      semanticEntitiesAdded: 0,
+                    },
+                  },
+                  routeReason: '',
+                  traceSteps: [],
+                  toolCallsCount: 0,
+                  estimatedCloudTokensSaved: 0,
+                  usedDirectLocalFallback: false,
+                }
+              }
+              isStreaming={loading}
+              streamingSourceHint={streamingHint}
+              streamingMarkdown={streamingText}
+            />
+          ) : (
+            <section className="empty-space">
+              <div className="bots-row">
+                <LocalBot mood="happy" size={34} />
+                <VaultBot mood="idle" size={32} />
+                <CloudBot mood="shielded" size={34} />
               </div>
 
-              <div className="figma-preview-frame">
-                <span className="figma-handle tl" />
-                <span className="figma-handle tr" />
-                <span className="figma-handle bl" />
-                <span className="figma-handle br" />
-                <span>Names, keys, and numbers get swapped locally</span>
-                <BotCursorTag label="Local Veil" color="#10B981" />
+              <div>
+                <h2 className="empty-headline">
+                  Understand fine print and error logs without sharing secrets
+                </h2>
+                <p className="empty-body">
+                  Short text stays inside Chrome on your machine. Longer files hide names, keys, and numbers before cloud help, then restore them for you.
+                </p>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-                <BotCursorTag label="Cloud sees tags only" color="#2563EB" />
+              <div className="sample-links">
+                {SAMPLE_DOCUMENTS.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    className="sample-link-row"
+                    onClick={() => handleSelectSample(sample)}
+                  >
+                    <span>{sample.title}</span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={1.8} />
+                  </button>
+                ))}
               </div>
-            </div>
-
-            <div className="empty-copy">
-              <h2>Read fine print and error logs without leaking them</h2>
-              <p>
-                Short text stays right inside Chrome on your machine. When a long file needs cloud help, Veil hides personal names, numbers, and API keys first, then puts them back for your eyes only.
-              </p>
-            </div>
-
-            <div className="sample-grid">
-              {SAMPLE_DOCUMENTS.map((sample) => (
-                <button
-                  key={sample.id}
-                  type="button"
-                  className="sample-tile"
-                  onClick={() => handleSelectSample(sample)}
-                >
-                  <span className="sample-tile-title">{sample.title}</span>
-                  <span className="sample-tile-sub">{sample.subtitle}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )
+            </section>
+          )}
+        </>
       )}
 
       <SettingsDrawer

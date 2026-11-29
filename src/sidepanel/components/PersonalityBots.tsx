@@ -95,24 +95,3 @@ export const CloudBot: React.FC<BotProps> = ({ mood = 'shielded', size = 38 }) =
     )}
   </svg>
 );
-
-interface CursorTagProps {
-  label: string;
-  color: string;
-}
-
-export const BotCursorTag: React.FC<CursorTagProps> = ({ label, color }) => (
-  <span className="floating-cursor">
-    <svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      <path
-        d="M2 2L15 8.5L9.5 10.5L7.5 16L2 2Z"
-        fill={color}
-        stroke="#FFFFFF"
-        strokeWidth="1.5"
-      />
-    </svg>
-    <span className="cursor-pill" style={{ backgroundColor: color }}>
-      {label}
-    </span>
-  </span>
-);

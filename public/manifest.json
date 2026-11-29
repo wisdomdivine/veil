@@ -1,17 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Veil — Hybrid AI Privacy Firewall",
+  "name": "Veil",
   "version": "1.0.0",
-  "description": "Zero-trust Chrome side panel: analyze sensitive pages, logs, and contracts on-device with Gemini Nano, or escalate sanitized context to Cloud Gemini via Firebase AI Logic.",
+  "description": "Read sensitive pages, contracts, and logs on your device with Gemini Nano, or hide private details before asking Cloud Gemini via Firebase AI Logic.",
   "icons": {
     "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Open Veil Privacy Firewall",
+    "default_title": "Open Veil",
     "default_icon": {
       "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
       "48": "icons/icon-48.png",
       "128": "icons/icon-128.png"
     }

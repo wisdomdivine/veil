@@ -4,7 +4,6 @@ import {
   ArrowDown01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
-  CheckmarkCircle02Icon,
   Copy01Icon,
   Cursor01Icon,
   Tick02Icon,
@@ -36,19 +35,28 @@ const CATEGORY_LABELS: Record<EntityCategory, string> = {
   IP_ADDR: 'IP address',
   DOB: 'birth date',
   ADDRESS: 'street address',
-  PERSON: 'person name',
+  PERSON: 'name',
   ORG_TERM: 'custom word',
 };
-
-function pluralize(count: number, singular: string): string {
-  return count === 1 ? `1 ${singular}` : `${count} ${singular}s`;
-}
 
 function cleanProse(text: string): string {
   return text
     .replace(/\u2014|\u2013/g, ', ')
     .replace(/\s+\|\s+/g, ', ')
     .replace(/\u2022/g, '');
+}
+
+function summarizeHiddenItems(byCategory: Partial<Record<EntityCategory, number>>): string {
+  const parts = (Object.entries(byCategory) as Array<[EntityCategory, number]>).map(
+    ([cat, count]) => {
+      const label = CATEGORY_LABELS[cat];
+      return count === 1 ? `1 ${label}` : `${count} ${label}s`;
+    }
+  );
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return `Hidden locally: ${parts[0]}.`;
+  const last = parts.pop();
+  return `Hidden locally: ${parts.join(', ')} and ${last}.`;
 }
 
 const SEVERITY_LABEL: Record<FindingItem['severity'], string> = {
@@ -72,18 +80,18 @@ export const ResultView: React.FC<ResultViewProps> = ({
   if (isStreaming) {
     const localStream = streamingSourceHint !== 'cloud';
     return (
-      <div className="section-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {localStream ? <LocalBot mood="working" size={32} /> : <CloudBot mood="shielded" size={32} />}
+      <div className="result-stack">
+        <div className="result-head">
+          {localStream ? <LocalBot mood="working" size={34} /> : <CloudBot mood="shielded" size={34} />}
           <div>
-            <div className="result-banner-title" style={{ fontSize: 13 }}>
-              {localStream ? 'Reading on your device' : 'Reading safe masked text in cloud'}
+            <div className={`result-title ${localStream ? 'local' : 'cloud'}`}>
+              {localStream ? 'Reading on your device' : 'Reading masked text in cloud'}
             </div>
-            <div className="result-banner-sub">Writing plain summary now</div>
+            <div className="result-sub">Writing a plain explanation now.</div>
           </div>
         </div>
         <p className="summary-prose" style={{ whiteSpace: 'pre-wrap' }}>
-          {streamingMarkdown ? cleanProse(streamingMarkdown) : 'Scanning your text privately'}
+          {streamingMarkdown ? cleanProse(streamingMarkdown) : 'Checking your text privately...'}
         </p>
       </div>
     );
@@ -91,9 +99,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
 
   const isLocal = result.source === 'on-device';
   const durationLabel = `${(result.durationMs / 1000).toFixed(1)}s`;
-  const categoryEntries = Object.entries(result.redaction.stats.byCategory) as Array<
-    [EntityCategory, number]
-  >;
+  const hiddenSentence = summarizeHiddenItems(result.redaction.stats.byCategory);
 
   const handleSpotOnPage = async (item: FindingItem) => {
     setHighlightNote(null);
@@ -106,7 +112,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
       setHasActiveMarker(true);
       setHighlightNote(`Marked "${item.title}" directly on the open page.`);
     } else {
-      setHighlightNote('Could not match that exact sentence on the open tab. Works best when reading from This page.');
+      setHighlightNote('Could not find that exact line on the open tab. Open the page you checked to highlight it.');
     }
   };
 
@@ -124,48 +130,29 @@ export const ResultView: React.FC<ResultViewProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Truthful Source Banner */}
-      <div className={`result-banner ${isLocal ? 'local' : 'cloud'}`}>
-        {isLocal ? <LocalBot mood="happy" size={40} /> : <CloudBot mood="shielded" size={40} />}
+    <div className="result-stack">
+      {/* Truthful Source Header */}
+      <div className="result-head">
+        {isLocal ? <LocalBot mood="happy" size={36} /> : <CloudBot mood="shielded" size={36} />}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="result-banner-title">
-            {isLocal ? 'Checked on your device' : 'Checked by cloud with private info hidden'}
+          <div className={`result-title ${isLocal ? 'local' : 'cloud'}`}>
+            {isLocal ? 'Checked on your device' : 'Checked with cloud help'}
           </div>
-          <div className="result-banner-sub">
+          <div className="result-sub">
             {isLocal
               ? 'Nothing left your computer.'
-              : `${result.redaction.stats.uniqueEntities} private items hidden before sending.`}
+              : `${result.redaction.stats.uniqueEntities} private items were hidden before sending, then put back for you.`}
           </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
-            <span className="shield-chip tnum">{durationLabel}</span>
-            {isLocal && result.estimatedCloudTokensSaved > 0 && (
-              <span className="shield-chip tnum">
-                Saved roughly {result.estimatedCloudTokensSaved} cloud tokens
-              </span>
-            )}
-            {result.toolCallsCount > 0 && (
-              <span className="shield-chip tnum">
-                {pluralize(result.toolCallsCount, 'page marker')} found
-              </span>
-            )}
-          </div>
+          {hiddenSentence && (
+            <div className="result-sub" style={{ color: 'var(--text-muted)' }}>
+              {hiddenSentence}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* What was hidden pills */}
-      {categoryEntries.length > 0 && (
-        <div className="shield-strip">
-          {categoryEntries.map(([cat, count]) => (
-            <span key={cat} className="shield-chip tnum">
-              Hid {pluralize(count, CATEGORY_LABELS[cat])}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Collapsible Work Trace (Screenshot 3 style) */}
-      <div className="trace-wrap">
+      {/* Collapsible Work Trace */}
+      <div>
         <button
           type="button"
           className="trace-toggle"
@@ -190,25 +177,25 @@ export const ResultView: React.FC<ResultViewProps> = ({
             ))}
             <div className="trace-node">
               <span className="trace-dot local" />
-              <span className="trace-label">Routing decision</span>
+              <span className="trace-label">Why it ran here</span>
               <span className="trace-detail">{result.routeReason}</span>
             </div>
           </div>
         )}
       </div>
 
-      {/* Main Parsed Output */}
+      {/* Main Content */}
       {result.parsed.parsedCleanly ? (
         <>
           {result.parsed.summary && (
-            <section className="section-card">
+            <section className="content-section">
               <h3 className="section-heading">Summary</h3>
               <p className="summary-prose">{cleanProse(result.parsed.summary)}</p>
             </section>
           )}
 
           {result.parsed.keyDetails.length > 0 && (
-            <section className="section-card">
+            <section className="content-section">
               <h3 className="section-heading">Key details</h3>
               <ul className="clean-list">
                 {result.parsed.keyDetails.map((detail, i) => (
@@ -219,38 +206,37 @@ export const ResultView: React.FC<ResultViewProps> = ({
           )}
 
           {result.parsed.findings.length > 0 && (
-            <section className="section-card">
+            <section className="content-section">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <h3 className="section-heading">Things to watch</h3>
                 {hasActiveMarker && (
-                  <button type="button" className="upload-link" onClick={handleClearMarkers}>
-                    <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={1.8} />
+                  <button type="button" className="text-action" onClick={handleClearMarkers}>
+                    <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={1.8} />
                     Clear markers
                   </button>
                 )}
               </div>
 
-              {highlightNote && (
-                <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{highlightNote}</div>
-              )}
+              {highlightNote && <div className="quiet-note">{highlightNote}</div>}
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                 {result.parsed.findings.map((item) => (
-                  <article key={item.id} className={`finding-card ${item.severity}`}>
+                  <article key={item.id} className={`finding-row ${item.severity}`}>
                     <div className="finding-top">
                       <span className="finding-title">{cleanProse(item.title)}</span>
-                      <span className="severity-tag">{SEVERITY_LABEL[item.severity]}</span>
+                      <span className="finding-level">{SEVERITY_LABEL[item.severity]}</span>
                     </div>
                     {item.quote && <div className="finding-quote">"{cleanProse(item.quote)}"</div>}
                     <p className="finding-reason">{cleanProse(item.reason)}</p>
                     {item.quote && (
                       <button
                         type="button"
-                        className="spot-btn"
+                        className="text-action"
+                        style={{ alignSelf: 'flex-start', paddingLeft: 0 }}
                         onClick={() => handleSpotOnPage(item)}
                       >
                         <HugeiconsIcon icon={Cursor01Icon} size={13} strokeWidth={1.8} />
-                        Spot on page
+                        Show on page
                       </button>
                     )}
                   </article>
@@ -260,7 +246,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
           )}
 
           {result.parsed.questions.length > 0 && (
-            <section className="section-card">
+            <section className="content-section">
               <h3 className="section-heading">Questions to ask</h3>
               <ul className="clean-list">
                 {result.parsed.questions.map((q, i) => (
@@ -271,7 +257,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
           )}
         </>
       ) : (
-        <section className="section-card">
+        <section className="content-section">
           <h3 className="section-heading">Explanation</h3>
           <p className="summary-prose" style={{ whiteSpace: 'pre-wrap' }}>
             {cleanProse(result.markdown)}
@@ -280,7 +266,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
       )}
 
       {/* Egress Inspector */}
-      <div className="trace-wrap">
+      <div className="content-section">
         <button
           type="button"
           className="trace-toggle"
@@ -295,20 +281,19 @@ export const ResultView: React.FC<ResultViewProps> = ({
         </button>
 
         {payloadOpen && (
-          <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {result.payloadSent === null ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--local-fg)' }}>
-                <HugeiconsIcon icon={CheckmarkCircle02Icon} size={15} strokeWidth={1.8} />
-                <span>Nothing was sent. Everything stayed inside Chrome.</span>
+              <div className="quiet-note" style={{ color: 'var(--local-fg)' }}>
+                Nothing was sent. Everything stayed inside Chrome.
               </div>
             ) : (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-                    Exact safe text sent out. Masking is best effort so double check before sharing.
+                  <span className="quiet-note">
+                    Exact masked text sent out. Double check before sharing elsewhere.
                   </span>
-                  <button type="button" className="upload-link" onClick={handleCopyPayload}>
-                    <HugeiconsIcon icon={copiedPayload ? Tick02Icon : Copy01Icon} size={12} strokeWidth={1.8} />
+                  <button type="button" className="text-action" onClick={handleCopyPayload}>
+                    <HugeiconsIcon icon={copiedPayload ? Tick02Icon : Copy01Icon} size={13} strokeWidth={1.8} />
                     {copiedPayload ? 'Copied' : 'Copy'}
                   </button>
                 </div>
@@ -320,13 +305,13 @@ export const ResultView: React.FC<ResultViewProps> = ({
       </div>
 
       {result.usedDirectLocalFallback && (
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center' }}>
-          Running local model directly. Add Firebase keys from SETUP.md when you want cloud backup and live rules.
+        <div className="quiet-note">
+          Running local AI directly. Add your Firebase config from SETUP.md when you want cloud help and team rules.
         </div>
       )}
 
       <div className="footer-note">
-        Informational summary only. Not legal, medical, or financial advice.
+        For information only. Not legal, medical, or financial advice.
       </div>
     </div>
   );

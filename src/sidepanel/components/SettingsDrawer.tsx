@@ -55,7 +55,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           <div>
             <div className="setting-label">Stay on this device only</div>
             <div className="setting-desc">
-              Blocks all cloud calls. Long docs will stop instead of leaving your browser.
+              Blocks all cloud calls. Long text will stop instead of leaving Chrome.
             </div>
           </div>
           <button
@@ -71,9 +71,9 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
         <div className="setting-row">
           <div>
-            <div className="setting-label">Local AI extra privacy check</div>
+            <div className="setting-label">Extra local privacy check</div>
             <div className="setting-desc">
-              Uses Chrome local model to spot secret names before anything goes to cloud.
+              Lets Chrome local AI scan for secret names before any cloud step.
             </div>
           </div>
           <button
@@ -88,11 +88,11 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="setting-label">Demo routing preference</div>
+          <div className="setting-label">Where requests run</div>
           <div className="segmented" style={{ width: '100%' }}>
             {(
               [
-                ['auto', 'Auto'],
+                ['auto', 'Automatic'],
                 ['force-on-device', 'Force local'],
                 ['force-cloud', 'Force cloud'],
               ] as Array<[RoutingPreference, string]>
@@ -101,7 +101,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 key={value}
                 type="button"
                 className={`seg-btn ${routing === value ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
+                style={{ flex: 1 }}
                 onClick={() => onRoutingChange(value)}
               >
                 {label}
@@ -116,7 +116,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             <button
               type="button"
               className={`seg-btn ${theme === 'light' ? 'active' : ''}`}
-              style={{ flex: 1, justifyContent: 'center' }}
+              style={{ flex: 1 }}
               onClick={() => onThemeChange('light')}
             >
               Light
@@ -124,7 +124,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             <button
               type="button"
               className={`seg-btn ${theme === 'dark' ? 'active' : ''}`}
-              style={{ flex: 1, justifyContent: 'center' }}
+              style={{ flex: 1 }}
               onClick={() => onThemeChange('dark')}
             >
               Dark
@@ -134,7 +134,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <label htmlFor="extra-terms" className="setting-label">
-            Extra words to always hide
+            Words to always hide
           </label>
           <div className="setting-desc">
             Separate words or company names with commas.
@@ -150,43 +150,37 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           />
         </div>
 
-        <div className="card" style={{ background: 'var(--bg)' }}>
+        <div className="content-section">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="setting-label">Team rules</span>
             <button
               type="button"
-              className="upload-link"
+              className="text-action"
               onClick={onRefreshPolicy}
               disabled={refreshingPolicy}
             >
-              <HugeiconsIcon icon={RefreshIcon} size={12} strokeWidth={1.8} />
+              <HugeiconsIcon icon={RefreshIcon} size={13} strokeWidth={1.8} />
               {refreshingPolicy ? 'Refreshing' : 'Refresh'}
             </button>
           </div>
 
-          <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div>
-              Config source: <strong>{policy.configSource === 'remote' ? 'Live from Firebase' : 'Built in defaults'}</strong>
+              Source: {policy.configSource === 'remote' ? 'Live from Firebase' : 'Built in defaults'}
             </div>
             <div className="tnum">
-              Local limit: <strong>{policy.localCharLimit.toLocaleString()} characters</strong>
+              Local limit: {policy.localCharLimit.toLocaleString()} characters
             </div>
-            <div>
-              Cloud model: <strong>{policy.cloudModel}</strong>
-            </div>
-            <div>
-              Cloud access: <strong>{policy.cloudEnabled ? 'Enabled' : 'Paused by rule'}</strong>
-            </div>
-            <div>
-              Local only sites: {policy.strictLocalDomains.join(', ') || 'None'}
-            </div>
+            <div>Cloud model: {policy.cloudModel}</div>
+            <div>Cloud help: {policy.cloudEnabled ? 'Allowed' : 'Paused by rule'}</div>
+            <div>Local only sites: {policy.strictLocalDomains.join(', ') || 'None'}</div>
             {!envStatus.configured && (
               <div style={{ color: 'var(--cloud-fg)', marginTop: 4 }}>
-                Firebase keys not set in .env.local yet. Check SETUP.md for setup steps.
+                Firebase keys are not in .env.local yet. Check SETUP.md for steps.
               </div>
             )}
             {policy.fetchError && (
-              <div style={{ color: 'var(--text-muted)', marginTop: 2 }}>
+              <div style={{ color: 'var(--text-muted)' }}>
                 Using cached rules right now.
               </div>
             )}

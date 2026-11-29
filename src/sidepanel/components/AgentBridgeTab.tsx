@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Copy01Icon, SecurityCheckIcon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { redactDocument, rehydrateWithMap } from '../../redact';
 import { VaultBot } from './PersonalityBots';
 
@@ -51,60 +51,55 @@ export const AgentBridgeTab: React.FC<AgentBridgeTabProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div className="section-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <VaultBot mood="idle" size={32} />
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>Safe copy for other AI tools</div>
-            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-              Scrub names, keys, and emails locally before pasting into Claude, Cursor, or ChatGPT.
-            </div>
+    <div className="result-stack" style={{ paddingTop: 4 }}>
+      <div className="result-head">
+        <VaultBot mood="idle" size={34} />
+        <div>
+          <div className="result-title">Share safely with other AI tools</div>
+          <div className="result-sub">
+            Hide names, keys, and emails before pasting into Claude, Cursor, or ChatGPT.
           </div>
         </div>
-
-        {scrubbed ? (
-          <>
-            <div className="action-meta">
-              <span className="tnum">
-                {scrubbed.result.stats.uniqueEntities} private items hidden locally
-              </span>
-              <button type="button" className="upload-link" onClick={handleCopySafe}>
-                <HugeiconsIcon icon={copiedSafe ? Tick02Icon : Copy01Icon} size={13} strokeWidth={1.8} />
-                {copiedSafe ? 'Copied safe text' : 'Copy safe text'}
-              </button>
-            </div>
-            <pre className="payload-pre" style={{ maxHeight: 130 }}>
-              {scrubbed.result.redactedText}
-            </pre>
-          </>
-        ) : (
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            Open a page, pick a sample, or paste text in the other tabs first.
-          </div>
-        )}
       </div>
 
-      <div className="section-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-          <HugeiconsIcon icon={SecurityCheckIcon} size={16} strokeWidth={1.7} />
-          <span style={{ fontSize: 13, fontWeight: 600 }}>Put real details back</span>
+      {scrubbed ? (
+        <div className="workspace">
+          <div className="sample-row">
+            <span className="quiet-note tnum">
+              {scrubbed.result.stats.uniqueEntities} private items hidden locally
+            </span>
+            <button type="button" className="text-action" onClick={handleCopySafe}>
+              <HugeiconsIcon icon={copiedSafe ? Tick02Icon : Copy01Icon} size={13} strokeWidth={1.8} />
+              {copiedSafe ? 'Copied safe text' : 'Copy safe text'}
+            </button>
+          </div>
+          <pre className="payload-pre" style={{ maxHeight: 150 }}>
+            {scrubbed.result.redactedText}
+          </pre>
         </div>
-        <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-          Paste a reply from another AI tool with placeholder tags and Veil restores your real values in memory only.
+      ) : (
+        <div className="quiet-note">
+          Check a page, pick a sample, or paste text in the Paste tab first.
+        </div>
+      )}
+
+      <div className="content-section">
+        <h3 className="section-heading">Put real details back</h3>
+        <div className="quiet-note">
+          Paste a reply from another AI tool that uses tags and Veil restores your real values in memory only.
         </div>
         <textarea
           className="textarea-clean"
-          style={{ minHeight: 84 }}
-          placeholder="Paste a reply containing tags like [PERSON_1] or [API_KEY_1]"
+          style={{ minHeight: 90 }}
+          placeholder="Paste a reply with tags like [PERSON_1] or [API_KEY_1]"
           value={replyInput}
           onChange={(e) => setReplyInput(e.target.value)}
         />
         {restoredText && (
-          <>
-            <div className="action-meta">
-              <span>Restored locally</span>
-              <button type="button" className="upload-link" onClick={handleCopyRestored}>
+          <div className="workspace">
+            <div className="sample-row">
+              <span className="quiet-note">Restored on your computer</span>
+              <button type="button" className="text-action" onClick={handleCopyRestored}>
                 <HugeiconsIcon
                   icon={copiedRestored ? Tick02Icon : Copy01Icon}
                   size={13}
@@ -113,10 +108,10 @@ export const AgentBridgeTab: React.FC<AgentBridgeTabProps> = ({
                 {copiedRestored ? 'Copied answer' : 'Copy answer'}
               </button>
             </div>
-            <pre className="payload-pre" style={{ maxHeight: 130 }}>
+            <pre className="payload-pre" style={{ maxHeight: 150 }}>
               {restoredText}
             </pre>
-          </>
+          </div>
         )}
       </div>
     </div>
